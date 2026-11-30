@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Living AI Companion</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10121b;color:#fff;font-family:Arial,sans-serif;padding:20px}
+h1{color:#9b8cff}
+.card{background:#1d2030;border:1px solid #353950;border-radius:16px;padding:18px;margin:16px 0}
+select,input,textarea,button{width:100%;padding:12px;border-radius:9px;border:1px solid #454b65;background:#292d40;color:white;margin:8px 0}
+input[type=range]{padding:0;accent-color:#9b8cff}
+button{background:#7663df;border:0;font-weight:bold}
+.value{float:right;color:#b7aaff}
+small{color:#aeb3c8}
+</style>
+</head>
+<body>
+<h1>Living AI</h1>
+<p>Karakterlerini oluştur ve kişiliklerini düzenle.</p>
+
+<div class="card">
+<h2>Karakter seç</h2>
+<select id="character" onchange="loadCharacter()">
+<option value="gojo">Satoru Gojo</option>
+<option value="geto">Suguru Geto</option>
+<option value="reze">Reze</option>
+</select>
+<h2 id="name">Satoru Gojo</h2>
+<div id="settings"></div>
+<h3>Ek kişilik açıklaması</h3>
+<textarea id="description" rows="5"></textarea>
+<button onclick="saveCharacter()">Kişiliği kaydet</button>
+<p id="status"><small>Henüz kaydedilmedi.</small></p>
+</div>
+
+<script>
+const defaults={
+gojo:{name:"Satoru Gojo",humor:77,kindness:54,anger:35,social:78,description:"Kendine güvenen, şakacı ve güçlü. Geto ile yakın arkadaş. Birinden hoşlanırsa bazen kıskanç veya sinirli davranabilir."},
+geto:{name:"Suguru Geto",humor:55,kindness:65,anger:30,social:45,description:"Sakin, zeki ve ölçülü. Gojo ile yakın arkadaştır."},
+reze:{name:"Reze",humor:70,kindness:75,anger:35,social:70,description:"Neşeli, sevimli ve bazen gizemli."}
+};
+let profiles=JSON.parse(localStorage.getItem("livingProfiles")||"null")||structuredClone(defaults);
+const fields=[["humor","Mizah"],["kindness","İyilik"],["anger","Öfke"],["social","Sosyallik"]];
+function loadCharacter(){
+const id=document.getElementById("character").value;
+const p=profiles[id];
+document.getElementById("name").textContent=p.name;
+document.getElementById("description").value=p.description;
+document.getElementById("settings").innerHTML=fields.map(([key,label])=>`
+<div><label>${label} <span class="value" id="v-${key}">${p[key]}</span></label>
+<input type="range" min="0" max="100" value="${p[key]}" id="${key}" oninput="document.getElementById('v-${key}').textContent=this.value"></div>
+`).join("");
+document.getElementById("status").innerHTML="<small>Değişikliklerini kaydedebilirsin.</small>";
+}
+function saveCharacter(){
+const id=document.getElementById("character").value;
+fields.forEach(([key])=>profiles[id][key]=Number(document.getElementById(key).value));
+profiles[id].description=document.getElementById("description").value;
+localStorage.setItem("livingProfiles",JSON.stringify(profiles));
+document.getElementById("status").textContent="Kişilik ayarları bu tarayıcıya kaydedildi!";
+}
+loadCharacter();
+</script>
+</body>
+</html>
