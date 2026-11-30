@@ -1,0 +1,2 @@
+# living-ai-companion
+.
